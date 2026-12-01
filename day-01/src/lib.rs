@@ -1,6 +1,19 @@
 use std::collections::BTreeMap;
 
 pub fn part1(input: &str) -> String {
+    let mut counts = sort_ids_ascending(input);
+    counts.reverse();
+
+    format!("{}", counts[0].0 * counts[1].0 * counts[2].0)
+}
+
+pub fn part2(input: &str) -> String {
+    let mut counts = sort_ids_ascending(input);
+
+    format!("{}", counts[0].0 * counts[1].0 * counts[2].0)
+}
+
+fn sort_ids_ascending(input: &str) -> Vec<(usize, usize)> {
     let ids: Vec<&str> = input.split("\n").collect();
     let mut counts_map: BTreeMap<usize, usize> = BTreeMap::new();
     for id in ids {
@@ -14,16 +27,10 @@ pub fn part1(input: &str) -> String {
             .or_insert(1);
     }
 
-    let mut counts: Vec<(usize, usize)> = counts_map.clone().into_iter().collect();
+    let mut counts: Vec<(usize, usize)> = counts_map.into_iter().collect();
 
     counts.sort_by_key(|(_, a)| *a);
-    counts.reverse();
-
-    format!("{}", counts[0].0 * counts[1].0 * counts[2].0)
-}
-
-pub fn part2(input: &str) -> String {
-    todo!("Implement part 2");
+    counts
 }
 
 #[cfg(test)]
@@ -62,9 +69,29 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        let input = r#""#;
+        let input = r#"57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76"#;
 
-        let expected = r#""#;
+        let expected = r#"193050"#;
 
         let result = part2(input);
         assert_eq!(result, expected);
