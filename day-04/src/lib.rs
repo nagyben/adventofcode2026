@@ -32,7 +32,11 @@ fn min_instructions(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> String {
-    todo!("Implement part 2");
+    // this takes like a minute to run lol
+    // but it does eventually give the right answer
+    let unified_barcode = input.trim().split("\n").join("");
+    let total_instructions = min_instructions(&unified_barcode);
+    total_instructions.to_string()
 }
 
 #[cfg(test)]
@@ -71,9 +75,9 @@ o??v???y
 
     #[test]
     fn test_part2() {
-        let input = r#""#;
+        let input = r#"rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"#;
 
-        let expected = r#""#;
+        let expected = r#"16"#;
 
         let result = part2(input);
         assert_eq!(result, expected);
