@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -8,6 +9,13 @@ use nom::{
 };
 
 pub fn part1(input: &str) -> String {
+    let instructions = parse(input);
+
+    let permutations: Vec<Vec<&Instruction>> = instructions.iter().combinations(3).collect();
+
+    println!("{}", permutations.len());
+    permutations.iter().for_each(|p| dbg(p));
+
     todo!("Implement part 1");
 }
 
@@ -79,6 +87,13 @@ fn parse_backspace(input: &str) -> IResult<&str, Instruction> {
     Ok((input, Instruction::Backspace))
 }
 
+fn dbg(instructions: &Vec<&Instruction>) {
+    println!(
+        "{:?}",
+        instructions.iter().map(|i| format!("{:?}", i)).join(",")
+    );
+}
+
 #[derive(Debug, Eq, PartialEq)]
 enum Instruction {
     Append(u32),
@@ -87,6 +102,21 @@ enum Instruction {
     Replace(u32, u32), // from, to
     Octal,
     Backspace,
+}
+
+impl std::fmt::Display for Instruction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[");
+        match self {
+            Instruction::Append(n) => write!(f, format!("{}", i)),
+            Instruction::Multiply(_) => 
+            Instruction::Divide(_) => todo!(),
+            Instruction::Replace(_, _) => todo!(),
+            Instruction::Octal => todo!(),
+            Instruction::Backspace => todo!(),
+        }
+        write!(f, "]")
+    }
 }
 
 #[cfg(test)]
