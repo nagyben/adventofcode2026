@@ -7,17 +7,7 @@ use nom::{
 
 pub fn part1(input: &str) -> String {
     let connections = parse(input.trim());
-    let mut full_connections: BTreeMap<u32, HashSet<u32>> = connections.clone();
-    for (k, neighbors) in &connections {
-        for neighbor in neighbors {
-            full_connections
-                .entry(*neighbor)
-                .and_modify(|v| {
-                    v.insert(*k);
-                })
-                .or_insert(HashSet::from([*k]));
-        }
-    }
+    let full_connections = fully_connected(connections);
 
     // The inner nodes are all the nodes with 4 connections
     let inner_nodes = full_connections
@@ -46,8 +36,23 @@ pub fn part1(input: &str) -> String {
         .to_string()
 }
 
+fn fully_connected(connections: BTreeMap<u32, HashSet<u32>>) -> BTreeMap<u32, HashSet<u32>> {
+    let mut full_connections: BTreeMap<u32, HashSet<u32>> = connections.clone();
+    for (k, neighbors) in &connections {
+        for neighbor in neighbors {
+            full_connections
+                .entry(*neighbor)
+                .and_modify(|v| {
+                    v.insert(*k);
+                })
+                .or_insert(HashSet::from([*k]));
+        }
+    }
+    full_connections
+}
+
 pub fn part2(input: &str) -> String {
-    todo!("Implement part 2");
+    find_coordinate_of_light(input, 2026)
 }
 
 fn parse(input: &str) -> BTreeMap<u32, HashSet<u32>> {
@@ -66,6 +71,32 @@ fn parse(input: &str) -> BTreeMap<u32, HashSet<u32>> {
         .map(|(k, v)| (k, v.into_iter().collect()))
         .collect();
     connections_map
+}
+
+fn find_coordinate_of_light(input: &str, arg: i32) -> String {
+    let connections = parse(input.trim());
+    let full_connections = fully_connected(connections);
+
+    let known_coordinates = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
+
+    // get the bfs distances from each known point to our unknown point
+    let distances = known_coordinates
+        .iter()
+        .map(|(idx, _)| {
+            let distance = pathfinding::directed::bfs::bfs(
+                idx,
+                |p| full_connections.get(p).unwrap().clone(),
+                |p| *p == 2026,
+            )
+            .unwrap_or_else(|| panic!("no path from {} to 2026", idx))
+            .len();
+            (idx, distance)
+        })
+        .collect::<Vec<_>>();
+
+    dbg!(&distances);
+
+    todo!()
 }
 
 #[cfg(test)]
@@ -90,11 +121,17 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        let input = r#""#;
+        let input = r#"7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3"#;
 
-        let expected = r#""#;
+        let expected = r#"12,22"#;
 
-        let result = part2(input);
+        let result = find_coordinate_of_light(input, 7);
         assert_eq!(result, expected);
     }
 }
