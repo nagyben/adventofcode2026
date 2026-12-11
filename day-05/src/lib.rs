@@ -1,4 +1,4 @@
-use itertools::Itertools;
+use itertools::{Itertools, iproduct};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,16 +11,55 @@ use nom::{
 pub fn part1(input: &str) -> String {
     let instructions = parse(input);
 
-    let permutations: Vec<Vec<&Instruction>> = instructions.iter().combinations(3).collect();
+    // all 3-button permutations
+    let mut permutations: Vec<Vec<_>> = iproduct!(
+        instructions.iter(),
+        instructions.iter(),
+        instructions.iter()
+    )
+    .map(|v| vec![v.0, v.1, v.2])
+    .collect();
 
-    println!("{}", permutations.len());
-    permutations.iter().for_each(|p| dbg(p));
+    // all 2-button permutations
+    permutations
+        .extend(iproduct!(instructions.iter(), instructions.iter()).map(|v| vec![v.0, v.1]));
 
-    todo!("Implement part 1");
+    // all 1-button permutations
+    permutations.extend(instructions.iter().map(|v| vec![v]));
+
+    permutations
+        .iter()
+        .map(|program| run(program))
+        .unique()
+        .sum::<u32>()
+        .to_string()
 }
 
 pub fn part2(input: &str) -> String {
     todo!("Implement part 2");
+}
+
+fn run(program: &Vec<&Instruction>) -> u32 {
+    let mut register = 0;
+    for instruction in program {
+        register = match instruction {
+            Instruction::Append(n) => format!("{}{}", register, n).parse::<u32>().unwrap(),
+            Instruction::Multiply(n) => register * n,
+            Instruction::Divide(n) => register / n,
+            Instruction::Replace(a, b) => register
+                .to_string()
+                .replace(&a.to_string(), &b.to_string())
+                .parse::<u32>()
+                .unwrap_or(0),
+            Instruction::Octal => format!("{:o}", register).parse::<u32>().unwrap(),
+            Instruction::Backspace => {
+                let mut tmp = register.to_string();
+                tmp.pop();
+                tmp.parse::<u32>().unwrap_or(0)
+            }
+        }
+    }
+    register
 }
 
 fn parse(input: &str) -> Vec<Instruction> {
@@ -94,7 +133,7 @@ fn dbg(instructions: &Vec<&Instruction>) {
     );
 }
 
-#[derive(Debug, Eq, PartialEq)]
+#[derive(Eq, PartialEq)]
 enum Instruction {
     Append(u32),
     Multiply(u32),
@@ -104,16 +143,16 @@ enum Instruction {
     Backspace,
 }
 
-impl std::fmt::Display for Instruction {
+impl std::fmt::Debug for Instruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "[");
+        write!(f, "[")?;
         match self {
-            Instruction::Append(n) => write!(f, format!("{}", i)),
-            Instruction::Multiply(_) => 
-            Instruction::Divide(_) => todo!(),
-            Instruction::Replace(_, _) => todo!(),
-            Instruction::Octal => todo!(),
-            Instruction::Backspace => todo!(),
+            Instruction::Append(n) => write!(f, "{}", n)?,
+            Instruction::Multiply(n) => write!(f, "*{}", n)?,
+            Instruction::Divide(n) => write!(f, "/{}", n)?,
+            Instruction::Replace(a, b) => write!(f, "{}->{}", a, b)?,
+            Instruction::Octal => write!(f, "oct")?,
+            Instruction::Backspace => write!(f, "bksp")?,
         }
         write!(f, "]")
     }
