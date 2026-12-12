@@ -1,0 +1,17 @@
+WHITESPACE = _{ " " }
+
+number = @{ "-"? ~ ASCII_DIGIT+ }
+
+statement = { variable ~ "=" ~ operation ~ (condition)? }
+variable = _{ "acc" }
+
+add = { variable ~ "+" ~ number }
+subtract = { number ~ "-" ~ variable }
+operation = _{ add | subtract }
+
+
+lt = { "<" }
+gt = { ">" }
+condition = { "if" ~ variable ~ (gt | lt) ~ number}
+
+program = { SOI ~ (statement ~ NEWLINE?)* ~ EOI }
