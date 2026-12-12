@@ -9,6 +9,18 @@ pub fn part1(input: &str) -> String {
         .to_string()
 }
 
+pub fn part2(input: &str) -> String {
+    let regions: Vec<Region> = input.trim().split("\n\n").map(parse_region).collect();
+    for region in regions {
+        let robot_start_positions = get_positions(&region, '@');
+        let shelter_positions = get_positions(&region, 'S');
+        let broadcast_instructions =
+            get_num_instructions_broadcast(&region, robot_start_positions, shelter_positions);
+        dbg!(&broadcast_instructions);
+    }
+    todo!("part 2")
+}
+
 type Region = Vec<Vec<char>>;
 
 fn parse_region(input: &str) -> Region {
@@ -83,8 +95,37 @@ fn get_num_instructions(
     .map(|v| v.len() - 1)
 }
 
-pub fn part2(input: &str) -> String {
-    todo!("Implement part 2");
+fn get_num_instructions_broadcast(
+    region: &Region,
+    from: Vec<(usize, usize)>,
+    to: Vec<(usize, usize)>,
+) -> Option<usize> {
+    pathfinding::directed::bfs::bfs(
+        &from,
+        |p| {
+            // pathfinding has a cardinal direction helper, nice
+            let mut directions = vec![(0, 0)];
+            directions.extend(pathfinding::matrix::directions::DIRECTIONS_4);
+            directions
+                .iter()
+                .map(|(dx, dy)| {
+                    p.iter()
+                        .map(|pp| (pp.0 as isize + dx, pp.1 as isize + dy))
+                        .filter(|(x, y)| *x > 0 && *y > 0)
+                        .filter(|(x, y)| {
+                            *x < region[0].len() as isize && *y < region.len() as isize
+                        })
+                        // convert to usize
+                        .map(|(x, y)| (x as usize, y as usize))
+                        // check if traversable
+                        .filter(|(x, y)| ['.', 'S'].contains(&region[*y][*x]))
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>()
+        },
+        |p| *p == to,
+    )
+    .map(|v| v.len() - 1)
 }
 
 #[cfg(test)]
