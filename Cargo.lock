@@ -409,6 +409,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-10"
+version = "0.1.0"
+dependencies = [
+ "color-eyre",
+ "itertools",
+ "nom",
+ "pathfinding",
+ "rstest",
+ "tokio",
+ "util",
+]
+
+[[package]]
 name = "deprecate-until"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
