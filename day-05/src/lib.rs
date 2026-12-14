@@ -36,28 +36,22 @@ pub fn part1(input: &str) -> String {
 }
 
 pub fn part2(input: &str) -> String {
-    todo!("Implement part 2");
+    let buttons = parse(input);
+    let paths = pathfinding::directed::bfs::bfs_reach(0, |register| {
+        buttons
+            .iter()
+            .map(move |i| i.execute(*register))
+            .filter(|register| *register < 10_000)
+            .collect::<Vec<_>>()
+    })
+    .collect::<Vec<_>>();
+    paths.iter().unique().sum::<u32>().to_string()
 }
 
 fn run(program: &Vec<&Instruction>) -> u32 {
     let mut register = 0;
     for instruction in program {
-        register = match instruction {
-            Instruction::Append(n) => format!("{}{}", register, n).parse::<u32>().unwrap(),
-            Instruction::Multiply(n) => register * n,
-            Instruction::Divide(n) => register / n,
-            Instruction::Replace(a, b) => register
-                .to_string()
-                .replace(&a.to_string(), &b.to_string())
-                .parse::<u32>()
-                .unwrap_or(0),
-            Instruction::Octal => format!("{:o}", register).parse::<u32>().unwrap(),
-            Instruction::Backspace => {
-                let mut tmp = register.to_string();
-                tmp.pop();
-                tmp.parse::<u32>().unwrap_or(0)
-            }
-        }
+        register = instruction.execute(register);
     }
     register
 }
@@ -133,7 +127,7 @@ fn dbg(instructions: &Vec<&Instruction>) {
     );
 }
 
-#[derive(Eq, PartialEq)]
+#[derive(Eq, PartialEq, Clone, Copy)]
 enum Instruction {
     Append(u32),
     Multiply(u32),
@@ -141,6 +135,27 @@ enum Instruction {
     Replace(u32, u32), // from, to
     Octal,
     Backspace,
+}
+
+impl Instruction {
+    pub fn execute(&self, register: u32) -> u32 {
+        match self {
+            Instruction::Append(n) => format!("{}{}", register, n).parse::<u32>().unwrap(),
+            Instruction::Multiply(n) => register * n,
+            Instruction::Divide(n) => register / n,
+            Instruction::Replace(a, b) => register
+                .to_string()
+                .replace(&a.to_string(), &b.to_string())
+                .parse::<u32>()
+                .unwrap_or(0),
+            Instruction::Octal => format!("{:o}", register).parse::<u32>().unwrap(),
+            Instruction::Backspace => {
+                let mut tmp = register.to_string();
+                tmp.pop();
+                tmp.parse::<u32>().unwrap_or(0)
+            }
+        }
+    }
 }
 
 impl std::fmt::Debug for Instruction {
@@ -191,9 +206,9 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        let input = r#""#;
+        let input = r#"[9] [*9] [/2] [1->9] [oct] [bksp]"#;
 
-        let expected = r#""#;
+        let expected = r#"35332647"#;
 
         let result = part2(input);
         assert_eq!(result, expected);
